@@ -16,6 +16,7 @@ dependency-injector = ">=4.48.3"
 pydantic-settings = ">=2.13.1"
 sqlalchemy = ">=2.0.48"
 asyncpg = ">=0.31.0"
+alembic = ">=1.18.4"
 
 [tool.poetry.group.debug.dependencies]
 pydevd-pycharm = "*"

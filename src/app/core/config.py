@@ -1,8 +1,15 @@
+from typing import Any
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings.sources import (
+    InitSettingsSource,
+    EnvSettingsSource,
+    DotEnvSettingsSource,
+    SecretsSettingsSource,
+)
 
 
 class AppConfig(BaseSettings):
-
     model_config = SettingsConfigDict(
         env_prefix="APP_",
         env_file=".env",
@@ -18,3 +25,18 @@ class AppConfig(BaseSettings):
     db_name: str
     db_user: str
     db_password: str
+
+
+def load_raw_settings(settings_cls: type[BaseSettings], init_kwargs: dict[str, Any] = None) -> dict[str, Any]:
+    init_kwargs = init_kwargs or {}
+    init = InitSettingsSource(settings_cls, init_kwargs)
+    env = EnvSettingsSource(settings_cls)
+    dotenv = DotEnvSettingsSource(settings_cls)
+    secrets = SecretsSettingsSource(settings_cls)
+
+    raw = {}
+
+    for source in (init, env, dotenv, secrets):
+        raw.update(source())
+
+    return raw

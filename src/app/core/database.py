@@ -4,7 +4,15 @@ from collections.abc import AsyncGenerator, Generator
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine, async_sessionmaker
 from sqlalchemy.ext.asyncio.session import AsyncSession
 
+from app.core.config import AppConfig, load_raw_settings
+
 logger = logging.getLogger(__name__)
+
+
+def build_async_engine_url_from_config() -> str:
+    raw_settings = load_raw_settings(AppConfig)
+    return build_engine_url(host=raw_settings['db_host'], port=raw_settings['db_port'], user=raw_settings['db_user'],
+                            password=raw_settings['db_password'], db_name=raw_settings['db_name'])
 
 
 def build_engine_url(host: str, port: int, user: str, password: str, db_name: str) -> str:
