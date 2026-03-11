@@ -1,6 +1,9 @@
 import uvicorn
 
+from app.core.logger import setup_logging
 from app.util.remote_debugger import activate_remote_debug_if_possible
+
+setup_logging()
 
 
 def main():
