@@ -2,6 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class AppConfig(BaseSettings):
+
     model_config = SettingsConfigDict(
         env_prefix="APP_",
         env_file=".env",
@@ -11,3 +12,9 @@ class AppConfig(BaseSettings):
         env_nested_delimiter='__',
         extra='ignore'
     )
+
+    db_host: str
+    db_port: int
+    db_name: str
+    db_user: str
+    db_password: str
