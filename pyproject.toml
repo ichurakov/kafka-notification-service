@@ -1,0 +1,31 @@
+[project]
+name = "notification-service"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Ilya Churakov",email = "ilya.churakov@waveaccess.global"}
+]
+requires-python = ">=3.11,<3.12"
+
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.12"
+fastapi = ">=0.135.1,<0.136"
+uvicorn = ">=0.41.0,<0.42.0"
+dependency-injector = ">=4.48.3"
+pydantic-settings = ">=2.13.1"
+
+[tool.poetry.group.debug.dependencies]
+pydevd-pycharm = "*"
+
+[tool.poetry]
+packages = [
+    { include = "app", from = "src" }
+]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.scripts]
+app = "app.cli:main"
