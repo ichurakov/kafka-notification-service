@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.core.container import Container
 from app.router.index import index_router
+from app.router.notification.notification import notification_router
 
 
 @asynccontextmanager
@@ -19,6 +20,7 @@ def create_app() -> FastAPI:
     fast_api_app = FastAPI(lifespan=lifespan)
     fast_api_app.container = container
     fast_api_app.include_router(index_router)
+    fast_api_app.include_router(notification_router, prefix="/api/v1")
     return fast_api_app
 
 

@@ -235,7 +235,7 @@ class Notification(Base):
 
     template = relationship(
         "NotificationTemplate",
-        back_populates="notification"
+        back_populates="notifications"
     )
 
 
