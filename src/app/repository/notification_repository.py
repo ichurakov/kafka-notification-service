@@ -1,9 +1,11 @@
 import uuid
+from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.model.domain import Notification
+from app.model.enum import NotificationStatusEnum
 
 
 class NotificationRepository:
@@ -28,3 +30,22 @@ class NotificationRepository:
 
         await self._session.delete(notification)
         return notification_id
+
+    async def mark_as_read(self, user_id: uuid.UUID, read_at: datetime) -> None:
+        stmt = (
+            update(Notification)
+            .where(Notification.recipient_id == user_id)
+            .values(read_at=read_at, status=NotificationStatusEnum.DELIVERED)
+        )
+        await self._session.execute(stmt)
+
+    async def get_unread_count(self, user_id: uuid.UUID) -> int:
+        stmt = (
+            select(func.count()).select_from(Notification)
+            .where(
+                Notification.recipient_id == user_id,
+                Notification.read_at.is_(None)
+            )
+        )
+        result = await self._session.execute(stmt)
+        return result.scalar_one()

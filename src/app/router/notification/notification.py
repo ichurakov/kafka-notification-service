@@ -1,7 +1,7 @@
 import uuid
 
 from dependency_injector.wiring import Provide, inject
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.container import Container
@@ -23,6 +23,14 @@ async def page_by_user_id(
 ) -> Page[NotificationResponse]:
     return await user_notification_service.get_user_notifications_page(session, user_id, pagination_input)
 
+@notification_router.get("/unread-count", response_model=int)
+@inject
+async def unread_count(
+        user_id: uuid.UUID = Query(...),
+        user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
+        session: AsyncSession = Depends(get_session)
+) -> int:
+    return await user_notification_service.get_unread_count(session, user_id)
 
 @notification_router.get("/{notification_id}", response_model=NotificationResponse)
 @inject
@@ -42,3 +50,15 @@ async def delete_by_id(
         session: AsyncSession = Depends(get_session)
 ) -> uuid.UUID:
     return await user_notification_service.delete_by_id(session, notification_id)
+
+
+@notification_router.post("/read-all", response_model=None)
+@inject
+async def read_all(
+        user_id: uuid.UUID,
+        user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
+        session: AsyncSession = Depends(get_session)
+) -> None:
+    await user_notification_service.read_all_by_user_id(session, user_id)
+
+
