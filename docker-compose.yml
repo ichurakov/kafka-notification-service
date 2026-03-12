@@ -18,6 +18,82 @@ services:
       timeout: 5s
       retries: 5
 
+  migrations:
+    build:
+      context: .
+      target: dev
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      APP_DB_HOST: "${APP_DB_HOST:-}"
+      APP_DB_PORT: "${APP_DB_PORT:-}"
+      APP_DB_NAME: "${APP_DB_NAME:-}"
+      APP_DB_USER: "${APP_DB_USER:-}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:-}"
+    volumes:
+      - ./src:/app/src
+      - ./migrations:/app/migrations
+      - ./alembic.ini:/app/alembic.ini
+    command: [ "python", "-m", "alembic", "upgrade", "head" ]
+
+  app:
+    build:
+      context: .
+      target: dev
+    container_name: notification-service-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      APP_DB_HOST: "${APP_DB_HOST:-}"
+      APP_DB_PORT: "${APP_DB_PORT:-}"
+      APP_DB_NAME: "${APP_DB_NAME:-}"
+      APP_DB_USER: "${APP_DB_USER:-}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:-}"
+      APP_REMOTE_DEBUG: "0"
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./migrations
+          target: /app/migrations
+        - action: sync
+          path: ./alembic.ini
+          target: /app/alembic.ini
+        - action: rebuild
+          path: ./pyproject.toml
+        - action: rebuild
+          path: ./poetry.lock
+
+  app-prod:
+    build:
+      context: .
+      target: prod
+    container_name: notification-service-app-prod
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      APP_DB_HOST: "${APP_DB_HOST:-}"
+      APP_DB_PORT: "${APP_DB_PORT:-}"
+      APP_DB_NAME: "${APP_DB_NAME:-}"
+      APP_DB_USER: "${APP_DB_USER:-}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:-}"
+
 
 volumes:
   postgres_data:
