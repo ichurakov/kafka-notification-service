@@ -17,3 +17,6 @@ class NotificationRepository:
             .where(Notification.recipient_id == user_id)
             .order_by(Notification.created_at.desc())
         )
+
+    async def get_by_id(self, notification_id: uuid.UUID) -> Notification | None:
+        return await self._session.get(Notification, notification_id)

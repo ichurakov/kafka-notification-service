@@ -8,7 +8,7 @@ from app.core.container import Container
 from app.core.dependency import get_session
 from app.schema.notification import NotificationResponse
 from app.schema.pagination import Page, PaginationDependency
-from app.service.user_notification_service import UserNotificationService
+from app.service.notification_service import NotificationService
 
 notification_router = APIRouter(prefix="/notifications")
 
@@ -18,7 +18,17 @@ notification_router = APIRouter(prefix="/notifications")
 async def page_by_user_id(
         user_id: uuid.UUID,
         pagination_input: PaginationDependency,
-        user_notification_service: UserNotificationService = Depends(Provide[Container.user_notification_service]),
+        user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
         session: AsyncSession = Depends(get_session)
 ) -> Page[NotificationResponse]:
     return await user_notification_service.get_user_notifications_page(session, user_id, pagination_input)
+
+
+@notification_router.get("/{notification_id}", response_model=NotificationResponse)
+@inject
+async def by_id(
+        notification_id: uuid.UUID,
+        user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
+        session: AsyncSession = Depends(get_session)
+) -> NotificationResponse:
+    return await user_notification_service.get_by_id(session, notification_id)
