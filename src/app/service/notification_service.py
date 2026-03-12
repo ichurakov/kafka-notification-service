@@ -31,7 +31,11 @@ class NotificationService:
         return deleted_notification_id
 
     async def read_all_by_user_id(self, session: AsyncSession, user_id: uuid.UUID) -> None:
-        await self._get_repository(session).mark_as_read(user_id, datetime.now(timezone.utc))
+        await self._get_repository(session).mark_all_as_read_by_user_id(user_id, datetime.now(timezone.utc))
+        await session.commit()
+
+    async def read(self, session: AsyncSession, notification_id: uuid.UUID) -> None:
+        await self._get_repository(session).mark_as_read(notification_id, datetime.now(timezone.utc))
         await session.commit()
 
     async def get_unread_count(self, session: AsyncSession, user_id: uuid.UUID) -> int:

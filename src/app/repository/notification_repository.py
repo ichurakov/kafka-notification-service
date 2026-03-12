@@ -31,10 +31,18 @@ class NotificationRepository:
         await self._session.delete(notification)
         return notification_id
 
-    async def mark_as_read(self, user_id: uuid.UUID, read_at: datetime) -> None:
+    async def mark_all_as_read_by_user_id(self, user_id: uuid.UUID, read_at: datetime) -> None:
         stmt = (
             update(Notification)
             .where(Notification.recipient_id == user_id)
+            .values(read_at=read_at, status=NotificationStatusEnum.DELIVERED)
+        )
+        await self._session.execute(stmt)
+
+    async def mark_as_read(self, notification_id: uuid.UUID, read_at: datetime) -> None:
+        stmt = (
+            update(Notification)
+            .where(Notification.id == notification_id)
             .values(read_at=read_at, status=NotificationStatusEnum.DELIVERED)
         )
         await self._session.execute(stmt)

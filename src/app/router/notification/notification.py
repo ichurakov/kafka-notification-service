@@ -23,6 +23,7 @@ async def page_by_user_id(
 ) -> Page[NotificationResponse]:
     return await user_notification_service.get_user_notifications_page(session, user_id, pagination_input)
 
+
 @notification_router.get("/unread-count", response_model=int)
 @inject
 async def unread_count(
@@ -31,6 +32,7 @@ async def unread_count(
         session: AsyncSession = Depends(get_session)
 ) -> int:
     return await user_notification_service.get_unread_count(session, user_id)
+
 
 @notification_router.get("/{notification_id}", response_model=NotificationResponse)
 @inject
@@ -62,3 +64,11 @@ async def read_all(
     await user_notification_service.read_all_by_user_id(session, user_id)
 
 
+@notification_router.patch("/{notification_id}/read", response_model=None)
+@inject
+async def read(
+        notification_id: uuid.UUID,
+        user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
+        session: AsyncSession = Depends(get_session)
+) -> None:
+    await user_notification_service.read(session, notification_id)
