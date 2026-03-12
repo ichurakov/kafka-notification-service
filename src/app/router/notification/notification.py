@@ -26,9 +26,19 @@ async def page_by_user_id(
 
 @notification_router.get("/{notification_id}", response_model=NotificationResponse)
 @inject
-async def by_id(
+async def get_by_id(
         notification_id: uuid.UUID,
         user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
         session: AsyncSession = Depends(get_session)
 ) -> NotificationResponse:
     return await user_notification_service.get_by_id(session, notification_id)
+
+
+@notification_router.delete("/{notification_id}", response_model=uuid.UUID)
+@inject
+async def delete_by_id(
+        notification_id: uuid.UUID,
+        user_notification_service: NotificationService = Depends(Provide[Container.notification_service]),
+        session: AsyncSession = Depends(get_session)
+) -> uuid.UUID:
+    return await user_notification_service.delete_by_id(session, notification_id)
