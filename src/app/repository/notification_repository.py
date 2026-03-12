@@ -11,13 +11,9 @@ class NotificationRepository:
     def __init__(self, session: AsyncSession):
         self._session = session
 
-    async def get_page_by_user_id(self, user_id: uuid.UUID):
-        statement = (
+    def get_all_by_user_id_ordered_by_created_at_desc(self, user_id: uuid.UUID):
+        return (
             select(Notification)
             .where(Notification.recipient_id == user_id)
             .order_by(Notification.created_at.desc())
-            # .limit(limit)
-            # .offset(offset)
         )
-        result = await self._session.execute(statement)
-        return result.scalars().all()

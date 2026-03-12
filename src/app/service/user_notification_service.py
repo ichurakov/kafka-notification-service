@@ -5,12 +5,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.repository.notification_repository import NotificationRepository
 from dependency_injector.providers import Factory, Provider
 
+from app.schema.notification import NotificationResponse
+from app.schema.pagination import Page, PaginationInput
+from app.util.pagination_util import paginate
+
 
 class UserNotificationService:
 
     def __init__(self, notification_repository_factory: Factory[NotificationRepository]):
         self._notification_repository_factory = notification_repository_factory
 
-    async def get_user_notifications(self, session: AsyncSession, user_id: uuid.UUID):
+    async def get_user_notifications_page(self, session: AsyncSession, user_id: uuid.UUID, pagination_input: PaginationInput)-> Page[NotificationResponse]:
         repo = self._notification_repository_factory(session=session)
-        return await repo.get_page_by_user_id(user_id)
+        return await paginate(repo.get_all_by_user_id_ordered_by_created_at_desc(user_id), session, NotificationResponse, pagination_input)
