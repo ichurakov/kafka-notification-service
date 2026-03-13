@@ -26,6 +26,9 @@ class AppConfig(BaseSettings):
     db_user: str
     db_password: str
 
+    kafka_broker: str
+    kafka_notification_topic: str
+
 
 def load_raw_settings(settings_cls: type[BaseSettings], init_kwargs: dict[str, Any] = None) -> dict[str, Any]:
     init_kwargs = init_kwargs or {}

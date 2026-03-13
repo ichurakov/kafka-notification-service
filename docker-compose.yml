@@ -57,6 +57,8 @@ services:
       APP_DB_NAME: "${APP_DB_NAME:-}"
       APP_DB_USER: "${APP_DB_USER:-}"
       APP_DB_PASSWORD: "${APP_DB_PASSWORD:-}"
+      APP_KAFKA_BROKER: "${APP_KAFKA_BROKER:-}"
+      APP_KAFKA_NOTIFICATION_TOPIC: "${APP_KAFKA_NOTIFICATION_TOPIC:-}"
       APP_REMOTE_DEBUG: "0"
     develop:
       watch:

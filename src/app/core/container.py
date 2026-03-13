@@ -1,3 +1,4 @@
+from aiokafka import AIOKafkaProducer, AIOKafkaConsumer
 from dependency_injector import containers, providers
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
@@ -29,4 +30,18 @@ class Container(containers.DeclarativeContainer):
     notification_service = providers.Singleton(
         NotificationService,
         notification_repository_factory=notification_repository_factory.provider,
+    )
+
+    kafka_producer = providers.Resource(
+        AIOKafkaProducer,
+        bootstrap_servers=config.provided.kafka_broker
+    )
+
+    kafka_consumer = providers.Resource(
+        AIOKafkaConsumer,
+        config.provided.kafka_notification_topic,
+        bootstrap_servers=config.provided.kafka_broker,
+        auto_offset_reset="earliest",
+        group_id="notification-service",
+        enable_auto_commit=True,
     )
