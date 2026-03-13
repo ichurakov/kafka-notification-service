@@ -4,7 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from app.core.config import AppConfig
 from app.core.database import init_db_engine, init_session_factory
+from app.core.kafka.consumer import NotificationConsumerRunner
 from app.repository.notification_repository import NotificationRepository
+from app.service.message.notification_message_handler import NotificationMessageHandler
+from app.service.message.notification_message_processor import NotificationMessageProcessor
 from app.service.notification_service import NotificationService
 
 
@@ -43,5 +46,20 @@ class Container(containers.DeclarativeContainer):
         bootstrap_servers=config.provided.kafka_broker,
         auto_offset_reset="earliest",
         group_id="notification-service",
-        enable_auto_commit=True,
+        enable_auto_commit=False,
+    )
+
+    notification_message_processor = providers.Singleton(
+        NotificationMessageProcessor,
+    )
+
+    notification_message_handler = providers.Singleton(
+        NotificationMessageHandler,
+        notification_message_processor=notification_message_processor,
+    )
+
+    notification_consumer_runner = providers.Factory(
+        NotificationConsumerRunner,
+        consumer=kafka_consumer,
+        message_handler=notification_message_handler,
     )

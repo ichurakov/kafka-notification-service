@@ -1,10 +1,9 @@
-import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.core.container import Container
-from app.core.kafka.consumer import start_consumer_task, stop_consumer_task
+from app.core.kafka.consumer import NotificationConsumerRunner
 from app.exception.error import NotFoundError
 from app.exception.handler import not_found_exception_handler
 from app.router.index import index_router
@@ -12,19 +11,21 @@ from app.router.notification.notification import notification_router
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    await app.container.init_resources()
-    consumer_task: asyncio.Task | None = None
+async def lifespan(fast_api_app: FastAPI):
+    await fast_api_app.container.init_resources()
+    consumer_runner: NotificationConsumerRunner | None = None
     try:
-        consumer_task = await start_consumer_task(app.container)
+        consumer_runner = await fast_api_app.container.notification_consumer_runner()
+        await consumer_runner.start()
         yield
     finally:
-        await stop_consumer_task(consumer_task)
-        await app.container.shutdown_resources()
+        if consumer_runner is not None:
+            await consumer_runner.stop()
+        await fast_api_app.container.shutdown_resources()
 
 
-def register_exception_handlers(app: FastAPI):
-    app.add_exception_handler(
+def register_exception_handlers(fast_api_app: FastAPI):
+    fast_api_app.add_exception_handler(
         NotFoundError,
         not_found_exception_handler
     )
