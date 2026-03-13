@@ -17,6 +17,8 @@ pydantic-settings = ">=2.13.1"
 sqlalchemy = ">=2.0.48"
 asyncpg = ">=0.31.0"
 alembic = ">=1.18.4"
+aiokafka = ">=0.13.0"
+confluent-kafka = ">=2.13.2"
 
 [tool.poetry.group.debug.dependencies]
 pydevd-pycharm = "*"
