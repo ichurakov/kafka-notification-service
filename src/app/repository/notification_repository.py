@@ -47,6 +47,60 @@ class NotificationRepository:
         )
         await self._session.execute(stmt)
 
+    async def mark_as_sending(self, notification_id: uuid.UUID) -> None:
+        stmt = (
+            update(Notification)
+            .where(Notification.id == notification_id)
+            .values(status=NotificationStatusEnum.SENDING)
+        )
+        await self._session.execute(stmt)
+
+    async def mark_as_sent(self, notification_id: uuid.UUID, sent_at: datetime) -> None:
+        stmt = (
+            update(Notification)
+            .where(Notification.id == notification_id)
+            .values(
+                status=NotificationStatusEnum.SENT,
+                sent_at=sent_at,
+                last_error=None,
+            )
+        )
+        await self._session.execute(stmt)
+
+    async def register_retry(
+        self,
+        notification_id: uuid.UUID,
+        retry_count: int,
+        last_error: str,
+    ) -> None:
+        stmt = (
+            update(Notification)
+            .where(Notification.id == notification_id)
+            .values(
+                status=NotificationStatusEnum.PENDING,
+                retry_count=retry_count,
+                last_error=last_error,
+            )
+        )
+        await self._session.execute(stmt)
+
+    async def mark_as_failed(
+        self,
+        notification_id: uuid.UUID,
+        retry_count: int,
+        last_error: str,
+    ) -> None:
+        stmt = (
+            update(Notification)
+            .where(Notification.id == notification_id)
+            .values(
+                status=NotificationStatusEnum.FAILED,
+                retry_count=retry_count,
+                last_error=last_error,
+            )
+        )
+        await self._session.execute(stmt)
+
     async def get_unread_count(self, user_id: uuid.UUID) -> int:
         stmt = (
             select(func.count()).select_from(Notification)

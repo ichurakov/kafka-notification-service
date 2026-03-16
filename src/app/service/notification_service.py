@@ -20,7 +20,8 @@ from app.util.pagination_util import paginate
 
 class NotificationService:
 
-    def __init__(self, notification_repository_factory: Factory[NotificationRepository], notification_message_producer: NotificationMessageProducer):
+    def __init__(self, notification_repository_factory: Factory[NotificationRepository],
+                 notification_message_producer: NotificationMessageProducer):
         self._notification_repository_factory = notification_repository_factory
         self._notification_message_producer = notification_message_producer
 
@@ -73,6 +74,37 @@ class NotificationService:
             created_at=now,
         )
         return await self._get_repository(session).create_or_update(entity)
+
+    async def mark_as_sending(self, session: AsyncSession, notification_id: uuid.UUID) -> None:
+        await self._get_repository(session).mark_as_sending(notification_id)
+        await session.commit()
+
+    async def mark_as_sent(self, session: AsyncSession, notification_id: uuid.UUID) -> None:
+        await self._get_repository(session).mark_as_sent(notification_id, datetime.now(timezone.utc))
+        await session.commit()
+
+    async def register_retry(
+            self,
+            session: AsyncSession,
+            notification_id: uuid.UUID,
+            retry_count: int,
+            last_error: str,
+    ) -> None:
+        await self._get_repository(session).register_retry(notification_id, retry_count, last_error)
+        await session.commit()
+
+    async def mark_as_failed(
+            self,
+            session: AsyncSession,
+            notification_id: uuid.UUID,
+            retry_count: int,
+            last_error: str,
+    ) -> None:
+        await self._get_repository(session).mark_as_failed(notification_id, retry_count, last_error)
+        await session.commit()
+
+    async def send_to_dlq(self, notification_id: uuid.UUID, error_message: str, retry_count: int) -> None:
+        await self._notification_message_producer.send_to_dlq(notification_id, error_message, retry_count)
 
     def _get_repository(self, session: AsyncSession) -> NotificationRepository:
         return self._notification_repository_factory(session=session)

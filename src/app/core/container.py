@@ -13,6 +13,11 @@ from app.service.message.notification_message_handler import NotificationMessage
 from app.service.message.notification_message_processor import NotificationMessageProcessor
 from app.service.notification_service import NotificationService
 from app.service.notification_template_service import NotificationTemplateService
+from app.service.provider.email_notificaiton_provider import EmailNotificationProvider
+from app.service.provider.in_app_notificaiton_provider import InAppNotificationProvider
+from app.service.provider.notification_provider_factory import NotificationProviderFactory
+from app.service.provider.push_notificaiton_provider import PushNotificationProvider
+from app.service.provider.sms_notificaiton_provider import SmsNotificationProvider
 from app.service.recipient_resolver import RecipientResolver
 from app.service.user_notification_preference_service import UserNotificationPreferenceService
 
@@ -83,12 +88,26 @@ class Container(containers.DeclarativeContainer):
         user_notification_preference_service=user_notification_preference_service,
     )
 
+    email_notification_provider = providers.Singleton(EmailNotificationProvider)
+    sms_notification_provider = providers.Singleton(SmsNotificationProvider)
+    push_notification_provider = providers.Singleton(PushNotificationProvider)
+    in_app_notification_provider = providers.Singleton(InAppNotificationProvider)
+
+    notification_provider_factory = providers.Singleton(
+        NotificationProviderFactory,
+        email_provider=email_notification_provider,
+        sms_provider=sms_notification_provider,
+        push_provider=push_notification_provider,
+        in_app_provider=in_app_notification_provider,
+    )
+
     notification_message_processor = providers.Singleton(
         NotificationMessageProcessor,
         recipient_resolver=recipient_resolver,
         notification_service=notification_service,
         notification_template_service=notification_template_service,
         session_factory=db_session_factory,
+        notification_provider_factory=notification_provider_factory,
     )
 
     notification_message_handler = providers.Singleton(
