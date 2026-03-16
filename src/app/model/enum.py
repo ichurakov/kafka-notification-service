@@ -31,3 +31,20 @@ class DigestTypeEnum(str, enum.Enum):
 
 class DigestChannelEnum(str, enum.Enum):
     EMAIL = "EMAIL"
+
+class NotificationEventTypeEnum(str, enum.Enum):
+    STUDENT_ENROLLED = "StudentEnrolled"
+    CONTRACT_CREATED = "ContractCreated"
+    INVOICE_ISSUED = "InvoiceIssued"
+    PAYMENT_RECEIVED = "PaymentReceived"
+    INVOICE_OVERDUE = "InvoiceOverdue"
+    SCHEDULE_PUBLISHED = "SchedulePublished"
+    SCHEDULE_CHANGED = "ScheduleChanged"
+    LESSON_REMINDER = "LessonReminder"
+    ASSIGNMENT_CREATED = "AssignmentCreated"
+    ASSIGNMENT_GRADED = "AssignmentGraded"
+    PROGRAM_APPROVED = "ProgramApproved"
+    PROGRAM_REJECTED = "ProgramRejected"
+    DOCUMENT_READY = "DocumentReady"
+    ACT_SIGNED = "ActSigned"
+    CONTRACT_TERMINATED = "ContractTerminated"

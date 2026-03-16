@@ -6,9 +6,14 @@ from app.core.config import AppConfig
 from app.core.database import init_db_engine, init_session_factory
 from app.core.kafka.consumer import NotificationConsumerRunner
 from app.repository.notification_repository import NotificationRepository
+from app.repository.notification_template_repository import NotificationTemplateRepository
+from app.repository.user_notification_preference_repository import UserNotificationPreferenceRepository
 from app.service.message.notification_message_handler import NotificationMessageHandler
 from app.service.message.notification_message_processor import NotificationMessageProcessor
 from app.service.notification_service import NotificationService
+from app.service.notification_template_service import NotificationTemplateService
+from app.service.recipient_resolver import RecipientResolver
+from app.service.user_notification_preference_service import UserNotificationPreferenceService
 
 
 class Container(containers.DeclarativeContainer):
@@ -49,8 +54,33 @@ class Container(containers.DeclarativeContainer):
         enable_auto_commit=False,
     )
 
+    user_notification_preference_repository_factory = providers.Factory(UserNotificationPreferenceRepository,
+                                                                        session=providers.Dependency())
+
+    notification_template_repository_factory = providers.Factory(NotificationTemplateRepository,
+                                                                 session=providers.Dependency())
+
+    user_notification_preference_service = providers.Singleton(
+        UserNotificationPreferenceService,
+        user_notification_preference_repository_factory=user_notification_preference_repository_factory.provider,
+    )
+
+    notification_template_service = providers.Singleton(
+        NotificationTemplateService,
+        notification_template_repository_factory=notification_template_repository_factory.provider,
+    )
+
+    recipient_resolver = providers.Singleton(
+        RecipientResolver,
+        user_notification_preference_service=user_notification_preference_service,
+    )
+
     notification_message_processor = providers.Singleton(
         NotificationMessageProcessor,
+        recipient_resolver=recipient_resolver,
+        notification_service=notification_service,
+        notification_template_service=notification_template_service,
+        session_factory=db_session_factory,
     )
 
     notification_message_handler = providers.Singleton(

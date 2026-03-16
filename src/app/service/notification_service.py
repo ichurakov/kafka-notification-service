@@ -1,13 +1,19 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from dependency_injector.providers import Factory
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.model.domain import Notification
+from app.model.enum import ChannelEnum, NotificationStatusEnum
 from app.repository.notification_repository import NotificationRepository
+from app.schema.message.notification_message import NotificationMessage
 from app.schema.notification import NotificationResponse
+from app.schema.notification_template import NotificationTemplate
 from app.schema.pagination import Page, PaginationInput
+from app.schema.recipient import Recipient
 from app.util.entity_helper import ensure_exists
+from app.util.notification_data_generator import NotificationDataGenerator
 from app.util.pagination_util import paginate
 
 
@@ -40,6 +46,30 @@ class NotificationService:
 
     async def get_unread_count(self, session: AsyncSession, user_id: uuid.UUID) -> int:
         return await self._get_repository(session).get_unread_count(user_id)
+
+    async def create(self, session: AsyncSession, recipient: Recipient, template: NotificationTemplate,
+                     message: NotificationMessage) -> Notification:
+        channel = ChannelEnum.EMAIL if recipient.notification_preference is None else recipient.notification_preference.channel
+        subject = NotificationDataGenerator.generate_subject() if channel == ChannelEnum.EMAIL else None
+        now = datetime.now(timezone.utc)
+
+        entity = Notification(
+            template_id=template.id,
+            recipient_id=recipient.id,
+            status=NotificationStatusEnum.PENDING,
+            priority=template.priority,
+            channel=channel,
+            subject=subject,
+            body=NotificationDataGenerator.generate_body(recipient.personal_data, channel),
+            recipient_address=recipient.personal_data.address,
+            source_event_id=None,
+            source_event_type="notification-message",
+            expires_at=now + timedelta(days=7),
+            extra_metadata=message.data,
+            organization_id=uuid.uuid4() if recipient.notification_preference is None else recipient.notification_preference.organization_id,
+            created_at=now,
+        )
+        return await self._get_repository(session).create_or_update(entity)
 
     def _get_repository(self, session: AsyncSession) -> NotificationRepository:
         return self._notification_repository_factory(session=session)

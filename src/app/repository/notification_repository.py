@@ -57,3 +57,8 @@ class NotificationRepository:
         )
         result = await self._session.execute(stmt)
         return result.scalar_one()
+
+    async def create_or_update(self, notification: Notification) -> Notification:
+        self._session.add(notification)
+        await self._session.flush()
+        return notification

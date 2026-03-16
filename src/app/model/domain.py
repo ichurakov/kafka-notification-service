@@ -16,7 +16,8 @@ from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.model.base import Base
-from app.model.enum import ChannelEnum, PriorityEnum, NotificationStatusEnum, DigestTypeEnum, DigestChannelEnum
+from app.model.enum import ChannelEnum, PriorityEnum, NotificationStatusEnum, DigestTypeEnum, DigestChannelEnum, \
+    NotificationEventTypeEnum
 
 
 class NotificationTemplate(Base):
@@ -44,7 +45,7 @@ class NotificationTemplate(Base):
         nullable=True,
     )
 
-    event_type: Mapped[str] = mapped_column(
+    event_type: Mapped[NotificationEventTypeEnum] = mapped_column(
         String(100),
         nullable=False,
     )
@@ -115,6 +116,18 @@ class NotificationTemplate(Base):
         "Notification",
         back_populates="template"
     )
+
+    def __repr__(self) -> str:
+        return (
+            f"<NotificationTemplate "
+            f"id={self.id} "
+            f"code='{self.code}' "
+            f"event_type={self.event_type} "
+            f"channel={self.channel} "
+            f"priority={self.priority} "
+            f"is_active={self.is_active} "
+            f"organization_id={self.organization_id}>"
+        )
 
 
 class Notification(Base):
@@ -238,6 +251,20 @@ class Notification(Base):
         back_populates="notifications"
     )
 
+    def __repr__(self) -> str:
+        return (
+            f"<Notification("
+            f"id={self.id}, "
+            f"recipient_id={self.recipient_id}, "
+            f"channel={self.channel}, "
+            f"status={self.status}, "
+            f"priority={self.priority}, "
+            f"recipient_address={self.recipient_address}, "
+            f"retry_count={self.retry_count}/{self.max_retries}, "
+            f"created_at={self.created_at}"
+            f")>"
+        )
+
 
 class UserNotificationPreference(Base):
     __tablename__ = "user_notification_preference"
@@ -263,7 +290,7 @@ class UserNotificationPreference(Base):
         nullable=False
     )
 
-    event_type: Mapped[str] = mapped_column(
+    event_type: Mapped[NotificationEventTypeEnum] = mapped_column(
         String(100),
         nullable=False
     )
@@ -296,6 +323,17 @@ class UserNotificationPreference(Base):
         UUID(as_uuid=True),
         nullable=False
     )
+
+    def __repr__(self) -> str:
+        return (
+            f"<UserNotificationPreference("
+            f"user_id={self.user_id}, "
+            f"event_type={self.event_type}, "
+            f"channel={self.channel}, "
+            f"is_enabled={self.is_enabled}, "
+            f"organization_id={self.organization_id}"
+            f")>"
+        )
 
 
 class NotificationDigestConfig(Base):
@@ -356,3 +394,16 @@ class NotificationDigestConfig(Base):
         onupdate=func.now(),
         nullable=False
     )
+
+    def __repr__(self) -> str:
+        return (
+            f"<NotificationDigestConfig "
+            f"id={self.id} "
+            f"user_id={self.user_id} "
+            f"role={self.role} "
+            f"digest_type={self.digest_type} "
+            f"channel={self.channel} "
+            f"cron='{self.schedule_cron}' "
+            f"is_active={self.is_active} "
+            f"organization_id={self.organization_id}>"
+        )
