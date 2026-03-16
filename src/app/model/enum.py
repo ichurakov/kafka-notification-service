@@ -25,12 +25,15 @@ class NotificationStatusEnum(str, enum.Enum):
     BOUNCED = "BOUNCED"
     CANCELLED = "CANCELLED"
 
+
 class DigestTypeEnum(str, enum.Enum):
     DAILY = "DAILY"
     WEEKLY = "WEEKLY"
 
+
 class DigestChannelEnum(str, enum.Enum):
     EMAIL = "EMAIL"
+
 
 class NotificationEventTypeEnum(str, enum.Enum):
     STUDENT_ENROLLED = "StudentEnrolled"
@@ -48,3 +51,11 @@ class NotificationEventTypeEnum(str, enum.Enum):
     DOCUMENT_READY = "DocumentReady"
     ACT_SIGNED = "ActSigned"
     CONTRACT_TERMINATED = "ContractTerminated"
+
+
+class NotificationProducerEventTypeEnum:
+    SENT = "NotificationSent"
+    FAILED = "NotificationFailed"
+    DELIVERED = "NotificationDelivered"
+    READ = "NotificationRead"
+    BROADCAST_COMPLETED = "BroadcastCompleted"

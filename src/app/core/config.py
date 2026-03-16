@@ -28,6 +28,7 @@ class AppConfig(BaseSettings):
 
     kafka_broker: str
     kafka_notification_topic: str
+    kafka_notification_producer_topic: str
 
 
 def load_raw_settings(settings_cls: type[BaseSettings], init_kwargs: dict[str, Any] = None) -> dict[str, Any]:

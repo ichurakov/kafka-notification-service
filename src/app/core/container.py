@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from app.core.config import AppConfig
 from app.core.database import init_db_engine, init_session_factory
 from app.core.kafka.consumer import NotificationConsumerRunner
+from app.core.kafka.producer import NotificationMessageProducer
 from app.repository.notification_repository import NotificationRepository
 from app.repository.notification_template_repository import NotificationTemplateRepository
 from app.repository.user_notification_preference_repository import UserNotificationPreferenceRepository
@@ -35,11 +36,6 @@ class Container(containers.DeclarativeContainer):
 
     notification_repository_factory = providers.Factory(NotificationRepository, session=providers.Dependency())
 
-    notification_service = providers.Singleton(
-        NotificationService,
-        notification_repository_factory=notification_repository_factory.provider,
-    )
-
     kafka_producer = providers.Resource(
         AIOKafkaProducer,
         bootstrap_servers=config.provided.kafka_broker
@@ -52,6 +48,18 @@ class Container(containers.DeclarativeContainer):
         auto_offset_reset="earliest",
         group_id="notification-service",
         enable_auto_commit=False,
+    )
+
+    notification_message_producer = providers.Singleton(
+        NotificationMessageProducer,
+        producer=kafka_producer,
+        topic=config.provided.kafka_notification_producer_topic,
+    )
+
+    notification_service = providers.Singleton(
+        NotificationService,
+        notification_repository_factory=notification_repository_factory.provider,
+        notification_message_producer=notification_message_producer,
     )
 
     user_notification_preference_repository_factory = providers.Factory(UserNotificationPreferenceRepository,

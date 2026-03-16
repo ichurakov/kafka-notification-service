@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from dependency_injector.providers import Factory
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.kafka.producer import NotificationMessageProducer
 from app.model.domain import Notification
 from app.model.enum import ChannelEnum, NotificationStatusEnum
 from app.repository.notification_repository import NotificationRepository
@@ -19,8 +20,9 @@ from app.util.pagination_util import paginate
 
 class NotificationService:
 
-    def __init__(self, notification_repository_factory: Factory[NotificationRepository]):
+    def __init__(self, notification_repository_factory: Factory[NotificationRepository], notification_message_producer: NotificationMessageProducer):
         self._notification_repository_factory = notification_repository_factory
+        self._notification_message_producer = notification_message_producer
 
     async def get_user_notifications_page(self, session: AsyncSession, user_id: uuid.UUID,
                                           pagination_input: PaginationInput) -> Page[NotificationResponse]:
@@ -43,6 +45,7 @@ class NotificationService:
     async def read(self, session: AsyncSession, notification_id: uuid.UUID) -> None:
         await self._get_repository(session).mark_as_read(notification_id, datetime.now(timezone.utc))
         await session.commit()
+        await self._notification_message_producer.notification_read(notification_id)
 
     async def get_unread_count(self, session: AsyncSession, user_id: uuid.UUID) -> int:
         return await self._get_repository(session).get_unread_count(user_id)
