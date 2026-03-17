@@ -3,7 +3,7 @@ name = "notification-service"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "Ilya Churakov",email = "ilya.churakov@waveaccess.global"}
+    { name = "Ilya Churakov", email = "ilya.churakov@waveaccess.global" }
 ]
 requires-python = ">=3.11,<3.12"
 
@@ -22,6 +22,13 @@ confluent-kafka = ">=2.13.2"
 
 [tool.poetry.group.debug.dependencies]
 pydevd-pycharm = "*"
+
+[tool.poetry.group.test.dependencies]
+pytest = "*"
+pytest-asyncio = "*"
+PyHamcrest = "*"
+httpx  = "*"
+testcontainers = {version = "*", extras = ["postgresql"]}
 
 [tool.poetry]
 packages = [
